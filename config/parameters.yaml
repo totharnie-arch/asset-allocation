@@ -1,0 +1,85 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Asset Allocation Advisory Tool — Parameters
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+data:
+  # Parquet cache freshness threshold in hours; re-download if older
+  cache_max_age_hours: 18
+  # Historical start date for price downloads (ISO 8601)
+  history_start: "2005-01-01"
+  # Frequency for return calculations
+  return_frequency: "D"   # D=daily, W=weekly, M=monthly
+
+# ── Inflation (FRED CPI-U) ────────────────────────────────────────────────────
+inflation:
+  fred_series: "CPIAUCSL"         # CPI-U All Urban Consumers, Not Seasonally Adj
+  cache_file: "data/raw/cpi_aucsl.parquet"
+  # Optional: set FRED_API_KEY env var for rate-limit headroom
+
+# ── Investment Objectives ─────────────────────────────────────────────────────
+objectives:
+  # Target annualized real return (%)
+  target_real_return_pct: 4.5
+  # Phase 2: CVaR aversion coefficient (utility = E[real_return] - lambda * CVaR_99)
+  cvar_lambda: 1.0
+
+# ── Stress Loss ───────────────────────────────────────────────────────────────
+stress_loss:
+  # CVaR confidence level (primary metric — Phase 2 optimization objective)
+  cvar_confidence: 0.95
+  # CDaR confidence level (secondary diagnostic — captures drawdown duration)
+  cdar_confidence: 0.95
+  # Historical stress periods for Phase 3 SPML analysis (inclusive date ranges)
+  stress_periods:
+    - name: "Dot-com Bust"
+      start: "2000-03-24"
+      end:   "2002-10-09"
+    - name: "Global Financial Crisis"
+      start: "2007-10-09"
+      end:   "2009-03-09"
+    - name: "COVID Crash"
+      start: "2020-02-19"
+      end:   "2020-03-23"
+    - name: "2022 Rate Shock"
+      start: "2022-01-03"
+      end:   "2022-12-31"
+
+# ── Risk Statistics ───────────────────────────────────────────────────────────
+risk:
+  # Annualization factor (trading days per year)
+  trading_days_per_year: 252
+  # Minimum Acceptable Return for Sortino ratio
+  mar: 0.0
+  # Rolling window sizes (trading days)
+  rolling_windows:
+    short:  21    # ~1 month
+    medium: 63    # ~3 months
+    long:   252   # ~1 year
+
+# ── Covariance Estimation ─────────────────────────────────────────────────────
+covariance:
+  # Default estimator: "sample", "ledoit_wolf", "ewm"
+  default_estimator: "ledoit_wolf"
+  # EWM half-life in trading days
+  ewm_halflife: 126   # ~6 months
+  # Condition number warning threshold (ill-conditioned if exceeded)
+  condition_number_warn: 1000
+
+# ── Phase 2 Optimization (stubs — populated in Phase 2) ──────────────────────
+optimization:
+  # Mean-Variance Optimization
+  mvo:
+    enabled: false
+  # Risk Parity
+  risk_parity:
+    enabled: false
+  # Black-Litterman
+  black_litterman:
+    enabled: false
+    tau: 0.05
+
+# ── Reporting ─────────────────────────────────────────────────────────────────
+reporting:
+  output_dir: "data/outputs"
+  decimal_places: 4

@@ -1,0 +1,282 @@
+# Asset Universe — 29 ETF Proxies
+# All tickers are defined ONLY here; never hardcoded in .py files.
+# weight_min / weight_max are Phase 2 box constraints (0–1 scale).
+
+assets:
+  # ── Equities ──────────────────────────────────────────────────────────────
+  - ticker: SPY
+    name: US Large Cap Blend
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.40
+
+  - ticker: QQQ
+    name: US Large Cap Growth
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.25
+
+  - ticker: IWM
+    name: US Small Cap
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: USMV
+    name: US Min Volatility
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: EFA
+    name: Developed ex-US
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.25
+
+  - ticker: EEM
+    name: Emerging Markets
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: EMXC
+    name: EM ex-China
+    category: Equities
+    weight_min: 0.00
+    weight_max: 0.15
+
+  # ── Fixed Income ──────────────────────────────────────────────────────────
+  - ticker: SHY
+    name: Short Treasuries
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.30
+
+  - ticker: IEF
+    name: Intermediate Treasuries
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.30
+
+  - ticker: TLT
+    name: Long Treasuries
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.25
+
+  - ticker: TIP
+    name: TIPS
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: LQD
+    name: Investment Grade Corp
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: HYG
+    name: High Yield Corp
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: EMB
+    name: EM Debt USD
+    category: Fixed Income
+    weight_min: 0.00
+    weight_max: 0.15
+
+  # ── Real Assets ───────────────────────────────────────────────────────────
+  - ticker: VNQ
+    name: US REITs
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.20
+
+  - ticker: IGF
+    name: Global Infrastructure
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: PDBC
+    name: Broad Commodities
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: GLD
+    name: Gold
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: GUNR
+    name: Natural Resources
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.10
+
+  - ticker: MOO
+    name: Farmland (Agribusiness)
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.08
+
+  - ticker: DBA
+    name: Farmland (Commodity)
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.08
+
+  - ticker: WOOD
+    name: Timberland
+    category: Real Assets
+    weight_min: 0.00
+    weight_max: 0.08
+
+  # ── Alternatives ──────────────────────────────────────────────────────────
+  - ticker: DBMF
+    name: Managed Futures
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: MNA
+    name: Merger Arbitrage
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.10
+
+  - ticker: RPAR
+    name: Risk Parity
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.15
+
+  - ticker: QAI
+    name: Hedge Funds
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.10
+
+  - ticker: PSP
+    name: Private Equity
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.10
+
+  - ticker: BIZD
+    name: Private Credit (BDC)
+    category: Alternatives
+    weight_min: 0.00
+    weight_max: 0.10
+
+  # ── Benchmark ─────────────────────────────────────────────────────────────
+  - ticker: "^IRX"
+    name: 13-wk T-Bill (rf)
+    category: Benchmark
+    weight_min: 0.00
+    weight_max: 0.00   # benchmark only; excluded from optimization
+
+# Category-level allocation bounds (Phase 2 constraint layer)
+category_bounds:
+  Equities:
+    min: 0.10
+    max: 0.70
+  Fixed Income:
+    min: 0.10
+    max: 0.60
+  Real Assets:
+    min: 0.00
+    max: 0.30
+  Alternatives:
+    min: 0.00
+    max: 0.25
+  Benchmark:
+    min: 0.00
+    max: 0.00
+
+# ─── Strategic Analysis — Pension Baseline & Alternatives ─────────────────────
+# Used by scripts/phase1_alternative_sweep.py and scripts/phase2_optimal_3asset.py
+
+pension_baseline:
+  equity:
+    allocation: 0.60
+    blend:
+      SPY: 0.60
+      EFA: 0.25
+      EEM: 0.15
+    smoothing_alpha: 0.0
+  bonds:
+    allocation: 0.40
+    blend:
+      IEF: 0.50
+      TIP: 0.25
+      LQD: 0.25
+    smoothing_alpha: 0.0
+
+alternative_classes:
+  - name: "Private Equity"
+    blend:
+      PSP: 0.50
+      IWM: 0.30
+      QQQ: 0.20
+    smoothing_alpha: 0.70
+
+  - name: "Global Infrastructure"
+    blend:
+      IGF: 1.00
+    smoothing_alpha: 0.50
+
+  - name: "Private Real Estate"
+    blend:
+      VNQ: 1.00
+    smoothing_alpha: 0.60
+
+  - name: "Private Credit"
+    blend:
+      BIZD: 1.00
+    smoothing_alpha: 0.40
+
+  - name: "Natural Resources"
+    blend:
+      GUNR: 0.60
+      WOOD: 0.20
+      DBA: 0.20
+    smoothing_alpha: 0.25
+
+  - name: "Gold"
+    blend:
+      GLD: 1.00
+    smoothing_alpha: 0.00
+
+  - name: "Managed Futures / CTA"
+    blend:
+      DBMF: 0.60
+      QAI: 0.40
+    smoothing_alpha: 0.20
+
+  - name: "Broad Commodities"
+    blend:
+      PDBC: 1.00
+    smoothing_alpha: 0.00
+
+  - name: "Merger Arbitrage"
+    blend:
+      MNA: 1.00
+    smoothing_alpha: 0.00
+
+  - name: "Farmland"
+    blend:
+      MOO: 0.50
+      DBA: 0.50
+    smoothing_alpha: 0.35
+
+  - name: "Timberland"
+    blend:
+      WOOD: 1.00
+    smoothing_alpha: 0.40
